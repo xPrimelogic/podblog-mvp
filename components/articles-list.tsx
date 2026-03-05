@@ -1,15 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import { 
-  FileText, 
-  Clock, 
+import {
+  FileText,
+  Clock,
   Calendar,
   CheckCircle2,
   Loader2,
   XCircle,
   Timer,
-  ArrowRight
+  ArrowRight,
+  FileEdit,
+  Send,
+  Globe,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
@@ -17,8 +20,10 @@ interface Article {
   id: string
   title: string
   status: string
+  review_status?: string
   created_at: string
   word_count?: number
+  current_revision?: number
 }
 
 interface ArticlesListProps {
@@ -59,6 +64,42 @@ export function ArticlesList({ articles }: ArticlesListProps) {
     }
   }
 
+  const getReviewStatusBadge = (reviewStatus: string | undefined) => {
+    if (!reviewStatus || reviewStatus === 'draft') return null
+    switch (reviewStatus) {
+      case 'in_review':
+        return (
+          <Badge variant="default" className="bg-blue-100 text-blue-700 hover:bg-blue-200 border-blue-200 gap-1">
+            <Send className="h-3 w-3" />
+            In Revisione
+          </Badge>
+        )
+      case 'approved':
+        return (
+          <Badge variant="default" className="bg-green-100 text-green-700 hover:bg-green-200 border-green-200 gap-1">
+            <CheckCircle2 className="h-3 w-3" />
+            Approvato
+          </Badge>
+        )
+      case 'published':
+        return (
+          <Badge variant="default" className="bg-purple-100 text-purple-700 hover:bg-purple-200 border-purple-200 gap-1">
+            <Globe className="h-3 w-3" />
+            Pubblicato
+          </Badge>
+        )
+      case 'rejected':
+        return (
+          <Badge variant="default" className="bg-red-100 text-red-700 hover:bg-red-200 border-red-200 gap-1">
+            <XCircle className="h-3 w-3" />
+            Rifiutato
+          </Badge>
+        )
+      default:
+        return null
+    }
+  }
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
@@ -95,8 +136,9 @@ export function ArticlesList({ articles }: ArticlesListProps) {
                     </h3>
                   </div>
                 </div>
-                <div className="flex-shrink-0">
+                <div className="flex-shrink-0 flex items-center gap-2">
                   {getStatusBadge(article.status)}
+                  {article.status === 'completed' && getReviewStatusBadge(article.review_status)}
                 </div>
               </div>
               

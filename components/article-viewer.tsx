@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { ReviewControlPanel } from '@/components/review-control-panel'
 
 interface Article {
   id: string
@@ -11,6 +12,13 @@ interface Article {
   content: string | null
   transcript: string | null
   status: string
+  review_status?: string
+  review_notes?: any[]
+  revision_history?: any[]
+  current_revision?: number
+  reviewed_at?: string
+  approved_at?: string
+  published_at?: string
   error_message: string | null
   word_count: number | null
   created_at: string
@@ -26,12 +34,12 @@ interface ArticleViewerProps {
   article: Article
 }
 
-type Tab = 'article' | 'transcript' | 'social' | 'newsletter' | 'quotes' | 'publish'
+type Tab = 'review' | 'article' | 'transcript' | 'social' | 'newsletter' | 'quotes' | 'publish'
 
 export function ArticleViewer({ article: initialArticle }: ArticleViewerProps) {
   const router = useRouter()
   const [article, setArticle] = useState(initialArticle)
-  const [activeTab, setActiveTab] = useState<Tab>('article')
+  const [activeTab, setActiveTab] = useState<Tab>('review')
   const [loading, setLoading] = useState<string | null>(null)
   const [wpConfig, setWpConfig] = useState({
     siteUrl: '',
@@ -259,6 +267,9 @@ ${article.content.split('\n').map(line => {
 
       {/* Tabs */}
       <div className="flex gap-2 border-b mb-6 overflow-x-auto">
+        <button onClick={() => setActiveTab('review')} className={`px-4 py-2 font-medium whitespace-nowrap ${activeTab === 'review' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-600'}`}>
+          📋 Revisione
+        </button>
         <button onClick={() => setActiveTab('article')} className={`px-4 py-2 font-medium whitespace-nowrap ${activeTab === 'article' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-600'}`}>
           📝 Articolo
         </button>
@@ -281,6 +292,13 @@ ${article.content.split('\n').map(line => {
 
       {/* Content */}
       <div className="bg-white rounded-lg border shadow-sm p-8">
+        {activeTab === 'review' && (
+          <ReviewControlPanel
+            article={article}
+            onArticleUpdate={(updated) => setArticle(updated)}
+          />
+        )}
+
         {activeTab === 'article' && article.content && (
           <div className="prose prose-lg max-w-none whitespace-pre-wrap">{article.content}</div>
         )}

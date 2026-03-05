@@ -2,13 +2,14 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { createServerClient } from '@/lib/supabase/client'
 import { cookies } from 'next/headers'
-import { 
-  Home, 
-  Settings, 
-  FileText, 
+import {
+  Home,
+  Settings,
+  FileText,
   LogOut,
   Menu,
-  Mic2
+  Mic2,
+  ClipboardCheck,
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -66,6 +67,12 @@ export default async function DashboardLayout({
                     Dashboard
                   </Button>
                 </Link>
+                <Link href="/dashboard/review">
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <ClipboardCheck className="h-4 w-4" />
+                    Revisione
+                  </Button>
+                </Link>
                 <Link href="/dashboard/settings/blog">
                   <Button variant="ghost" size="sm" className="gap-2">
                     <Settings className="h-4 w-4" />
@@ -117,6 +124,12 @@ export default async function DashboardLayout({
                     <Link href="/dashboard" className="cursor-pointer">
                       <Home className="mr-2 h-4 w-4" />
                       Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/review" className="cursor-pointer">
+                      <ClipboardCheck className="mr-2 h-4 w-4" />
+                      Revisione
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
